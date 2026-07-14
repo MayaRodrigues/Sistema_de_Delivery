@@ -9,6 +9,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { usePedidoService } from '@/hooks/useServices';
 import { proximoStatus } from '@/services/statusPedido';
 import { useAuthStore } from '@/stores/authStore';
+import { useConfirmar } from '@/stores/uiStore';
 import { useToast } from '@/stores/uiStore';
 import { brand, neutral, radius, spacing } from '@/theme';
 import { StatusPedido, StatusPedidoLabel, type PedidoListado } from '@/types';
@@ -17,6 +18,8 @@ import { formatarDataHora, formatarMoeda } from '@/utils/format';
 export default function PedidosCozinhaScreen() {
   const pedidoService = usePedidoService();
   const usuario = useAuthStore((estado) => estado.usuario);
+  const sair = useAuthStore((estado) => estado.sair);
+  const confirmar = useConfirmar();
   const mostrarToast = useToast();
   const [atualizandoId, setAtualizandoId] = useState<number | null>(null);
 
@@ -39,6 +42,17 @@ export default function PedidosCozinhaScreen() {
     }, [recarregar]),
   );
 
+  async function handleSair() {
+    const confirmado = await confirmar({
+      titulo: 'Sair da conta?',
+      mensagem: 'Você precisará entrar novamente para acessar o login.',
+      textoConfirmar: 'Sair',
+      destrutivo: true,
+    });
+
+    if (confirmado) await sair();
+  }
+
   async function avancarStatus(pedido: PedidoListado) {
     const proximo = proximoStatus(pedido.status);
 
@@ -60,7 +74,11 @@ export default function PedidosCozinhaScreen() {
 
   return (
     <View style={styles.container}>
-      <AppHeader titulo="Pedidos da cozinha" subtitulo="Fila de preparo e avanço de status" />
+      <AppHeader
+        titulo="Pedidos da cozinha"
+        subtitulo="Fila de preparo e avanço de status"
+        acoes={[{ icone: 'logout', onPress: handleSair, rotuloAcessibilidade: 'Sair da conta' }]}
+      />
 
       {carregando && !pedidos && <Loading telaCheia mensagem="Carregando pedidos..." />}
 

@@ -11,7 +11,7 @@ import { useCardapioService } from '@/hooks/useServices';
 import { CarrinhoService } from '@/services/CarrinhoService';
 import { useAuthStore } from '@/stores/authStore';
 import { useCartStore, useSubtotal } from '@/stores/cartStore';
-import { useToast } from '@/stores/uiStore';
+import { useConfirmar, useToast } from '@/stores/uiStore';
 import { brand, neutral, radius, spacing } from '@/theme';
 import type { ProdutoListado } from '@/types';
 import { formatarMoeda } from '@/utils/format';
@@ -31,7 +31,8 @@ export default function HomeScreen() {
   const cardapio = useCardapioService();
   const mostrarToast = useToast();
 
-  const primeiroNome = useAuthStore((estado) => estado.usuario?.nome.split(' ')[0] ?? '');
+  const sair = useAuthStore((estado) => estado.sair);
+  const confirmar = useConfirmar();
   const adicionar = useCartStore((estado) => estado.adicionar);
   const subtotal = useSubtotal();
 
@@ -39,6 +40,17 @@ export default function HomeScreen() {
   const [categoriaId, setCategoriaId] = useState<number | null>(null);
 
   const buscaComDebounce = useDebounce(busca, 300);
+
+  async function handleSair() {
+    const confirmado = await confirmar({
+      titulo: 'Sair da conta?',
+      mensagem: 'Você precisará entrar novamente para acessar o login.',
+      textoConfirmar: 'Sair',
+      destrutivo: true,
+    });
+
+    if (confirmado) await sair();
+  }
 
   const carregarCategorias = useCallback(() => cardapio.listarCategorias(), [cardapio]);
   const { dados: categorias } = useAsync(carregarCategorias);
@@ -71,7 +83,11 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-      <AppHeader titulo={`Olá, ${primeiroNome}`} subtitulo="O que vai pedir hoje?" />
+      <AppHeader
+        titulo="Olá, cliente"
+        subtitulo="O que vai pedir hoje?"
+        acoes={[{ icone: 'logout', onPress: handleSair, rotuloAcessibilidade: 'Sair da conta' }]}
+      />
 
       <View style={styles.busca}>
         <SearchBar valor={busca} onChange={setBusca} placeholder="Buscar no cardápio..." />

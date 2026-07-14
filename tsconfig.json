@@ -1,7 +1,8 @@
 {
-  "extends": "expo/tsconfig.base",
+  "extends": "expo/tsconfig.base.json",
   "compilerOptions": {
     "strict": true,
+    "moduleResolution": "bundler",
     // Índices de array/objeto passam a ser `T | undefined`: obriga a tratar
     // listas vazias (ex.: pedido sem itens) em vez de estourar em runtime.
     "noUncheckedIndexedAccess": true,

@@ -99,7 +99,7 @@ export function usePromocaoService(): PromocaoRepository {
   return useMemo(() => new PromocaoRepository(db), [db]);
 }
 
-export function useCupomRepository(): CupomRepository {
+export function useCupomAdminService(): CupomRepository {
   const db = useSQLiteContext();
 
   return useMemo(() => new CupomRepository(db), [db]);

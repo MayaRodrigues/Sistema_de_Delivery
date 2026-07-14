@@ -17,7 +17,7 @@ const SENHA_PADRAO = '123456';
 
 const USUARIOS = [
   {
-    nome: 'Vitor Cliente',
+    nome: 'Usuário Cliente',
     email: 'cliente@teste.com',
     telefone: '(11) 91111-1111',
     tipo: TipoUsuario.CLIENTE,

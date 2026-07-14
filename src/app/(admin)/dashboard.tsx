@@ -1,13 +1,15 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Divider, Text } from 'react-native-paper';
 
-import { AppCard, AppHeader, Loading } from '@/components/ui';
+import { AppButton, AppCard, AppHeader, Loading } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { useAdminService } from '@/hooks/useServices';
 import { formatarMetricas } from '@/services/AdminService';
+import { useAuthStore } from '@/stores/authStore';
+import { useConfirmar } from '@/stores/uiStore';
 import { brand, neutral, spacing } from '@/theme';
 
 /**
@@ -22,6 +24,9 @@ export default function DashboardScreen() {
   const carregarMetricas = useCallback(() => adminService.buscarMetricas(), [adminService]);
 
   const { dados: metricas, carregando, recarregar } = useAsync(carregarMetricas);
+  const router = useRouter();
+  const sair = useAuthStore((estado) => estado.sair);
+  const confirmar = useConfirmar();
 
   useFocusEffect(
     useCallback(() => {
@@ -43,12 +48,28 @@ export default function DashboardScreen() {
 
   const metricasFormatadas = metricas ? formatarMetricas(metricas) : null;
 
+  async function handleSair() {
+    const confirmado = await confirmar({
+      titulo: 'Sair da conta?',
+      mensagem: 'Você precisará entrar novamente para acessar o painel administrativo.',
+      textoConfirmar: 'Sair',
+      destrutivo: true,
+    });
+
+    if (confirmado) {
+      await sair();
+    }
+  }
+
   return (
     <View style={styles.container}>
       <AppHeader
         titulo="Dashboard"
         subtitulo="Visão geral do negócio"
-        acoes={[{ icone: 'refresh', onPress: recarregar, rotuloAcessibilidade: 'Atualizar' }]}
+        acoes={[
+          { icone: 'refresh', onPress: recarregar, rotuloAcessibilidade: 'Atualizar' },
+          { icone: 'logout', onPress: handleSair, rotuloAcessibilidade: 'Sair da conta' },
+        ]}
       />
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -99,15 +120,39 @@ export default function DashboardScreen() {
           Gerenciamento
         </Text>
 
-        <AppCard>
-          <CRUDItem titulo="Produtos" descricao="Gerenciar cardápio" icone="hamburger" />
+        <View style={styles.crudGroup}>
+          <CRUDItem
+            titulo="Produtos"
+            descricao="Gerenciar cardápio"
+            icone="hamburger"
+            onPress={() => router.push('/(admin)/produtos')}
+          />
           <Divider style={styles.divisor} />
-          <CRUDItem titulo="Categorias" descricao="Organizar categorias" icone="tag" />
+          <CRUDItem
+            titulo="Categorias"
+            descricao="Organizar categorias"
+            icone="tag"
+            onPress={() => router.push('/(admin)/categorias')}
+          />
           <Divider style={styles.divisor} />
-          <CRUDItem titulo="Promoções" descricao="Criar promoções" icone="percent" />
+          <CRUDItem
+            titulo="Promoções"
+            descricao="Criar promoções"
+            icone="percent"
+            onPress={() => router.push('/(admin)/promocoes')}
+          />
           <Divider style={styles.divisor} />
-          <CRUDItem titulo="Cupons" descricao="Gerenciar cupons" icone="ticket-percent" />
-        </AppCard>
+          <CRUDItem
+            titulo="Cupons"
+            descricao="Gerenciar cupons"
+            icone="ticket-percent"
+            onPress={() => router.push('/(admin)/cupons')}
+          />
+        </View>
+
+        <AppButton variante="perigo" bloco icon="logout" style={styles.botaoSair} onPress={handleSair}>
+          Sair da conta
+        </AppButton>
       </ScrollView>
     </View>
   );
@@ -167,26 +212,30 @@ function CRUDItem({
   titulo,
   descricao,
   icone,
+  onPress,
 }: {
   titulo: string;
   descricao: string;
   icone: keyof typeof MaterialCommunityIcons.glyphMap;
+  onPress?: () => void;
 }) {
   return (
-    <View style={styles.crudItem}>
-      <View style={styles.crudInfo}>
-        <MaterialCommunityIcons name={icone} size={24} color={brand.primary} />
-        <View style={styles.crudTexto}>
-          <Text variant="bodyLarge" style={styles.crudTitulo}>
-            {titulo}
-          </Text>
-          <Text variant="bodySmall" style={styles.crudDescricao}>
-            {descricao}
-          </Text>
+    <AppCard onPress={onPress} style={styles.crudItemCard}>
+      <View style={styles.crudItem}>
+        <View style={styles.crudInfo}>
+          <MaterialCommunityIcons name={icone} size={24} color={brand.primary} />
+          <View style={styles.crudTexto}>
+            <Text variant="bodyLarge" style={styles.crudTitulo}>
+              {titulo}
+            </Text>
+            <Text variant="bodySmall" style={styles.crudDescricao}>
+              {descricao}
+            </Text>
+          </View>
         </View>
+        <MaterialCommunityIcons name="chevron-right" size={24} color={neutral.onSurfaceVariant} />
       </View>
-      <MaterialCommunityIcons name="chevron-right" size={24} color={neutral.onSurfaceVariant} />
-    </View>
+    </AppCard>
   );
 }
 
@@ -198,6 +247,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginBottom: spacing.lg,
   },
+  crudGroup: { gap: spacing.sm },
+  crudItemCard: { backgroundColor: neutral.surfaceVariant },
   metricaCard: {
     flex: 1,
     alignItems: 'center',
@@ -257,5 +308,6 @@ const styles = StyleSheet.create({
   crudDescricao: {
     color: neutral.onSurfaceVariant,
   },
+  botaoSair: { marginTop: spacing.lg },
 });
 

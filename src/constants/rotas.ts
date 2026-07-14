@@ -1,5 +1,3 @@
-import type { Href } from 'expo-router';
-
 import { TipoUsuario } from '@/types';
 
 /**
@@ -13,11 +11,11 @@ import { TipoUsuario } from '@/types';
  * As rotas são qualificadas pelo grupo — `/(cliente)/pedidos` e
  * `/(cozinha)/pedidos` são telas diferentes com o mesmo nome de segmento.
  */
-export const ROTA_INICIAL: Record<TipoUsuario, Href> = {
+export const ROTA_INICIAL = {
   [TipoUsuario.CLIENTE]: '/(cliente)/(tabs)/home',
   [TipoUsuario.COZINHA]: '/(cozinha)/pedidos',
   [TipoUsuario.ENTREGADOR]: '/(entregador)/entregas',
   [TipoUsuario.ADMIN]: '/(admin)/dashboard',
-};
+} as const;
 
-export const ROTA_LOGIN: Href = '/(auth)/login';
+export const ROTA_LOGIN = '/(auth)/login' as const;

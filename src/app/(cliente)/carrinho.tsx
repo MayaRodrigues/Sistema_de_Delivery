@@ -209,7 +209,7 @@ export default function CarrinhoScreen() {
           bloco
           icon="arrow-right"
           style={styles.botaoFinalizar}
-          onPress={() => mostrarToast('O checkout chega na Fase 6B.', 'info')}
+          onPress={() => router.push('/(cliente)/checkout')}
         >
           Finalizar pedido
         </AppButton>

@@ -7,6 +7,7 @@ import { AppHeader, EmptyState, Loading } from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { usePedidoService } from '@/hooks/useServices';
 import { useAuthStore } from '@/stores/authStore';
+import { useConfirmar } from '@/stores/uiStore';
 import { neutral, spacing } from '@/theme';
 
 /**
@@ -21,6 +22,8 @@ export default function MeusPedidosScreen() {
   const router = useRouter();
   const pedidoService = usePedidoService();
   const usuario = useAuthStore((estado) => estado.usuario);
+  const sair = useAuthStore((estado) => estado.sair);
+  const confirmar = useConfirmar();
 
   const carregarPedidos = useCallback(
     () => (usuario ? pedidoService.listarDoCliente(usuario.id) : Promise.resolve([])),
@@ -35,9 +38,24 @@ export default function MeusPedidosScreen() {
     }, [recarregar]),
   );
 
+  async function handleSair() {
+    const confirmado = await confirmar({
+      titulo: 'Sair da conta?',
+      mensagem: 'Você precisará entrar novamente para acessar o login.',
+      textoConfirmar: 'Sair',
+      destrutivo: true,
+    });
+
+    if (confirmado) await sair();
+  }
+
   return (
     <View style={styles.container}>
-      <AppHeader titulo="Meus pedidos" subtitulo="Histórico e acompanhamento" />
+      <AppHeader
+        titulo="Meus pedidos"
+        subtitulo="Histórico e acompanhamento"
+        acoes={[{ icone: 'logout', onPress: handleSair, rotuloAcessibilidade: 'Sair da conta' }]}
+      />
 
       {carregando && !pedidos && <Loading telaCheia mensagem="Carregando pedidos..." />}
 
